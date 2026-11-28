@@ -8,18 +8,24 @@ const API_BASE_URL = import.meta.env.DEV
 
 // Build a same-backend PHP redirect URL. The site host is passed separately so
 // the PHP config can select only a configured domain profile.
+function isAbsoluteHttpUrl(value) {
+  const lower = String(value || '').toLowerCase()
+  return lower.startsWith('http://') || lower.startsWith('https://')
+}
+
 export function getLinkRedirectUrl(siteHost = '') {
   const defaultApiUrl = 'https://api-v2.2028ios.top/api.php'
   let apiUrl = API_BASE_URL
-  if (!/^https?:\\/\\//i.test(apiUrl)) {
+  if (!isAbsoluteHttpUrl(apiUrl)) {
     const configured = String(import.meta.env.VITE_API_BASE_URL || '').trim()
-    apiUrl = /^https?:\\/\\//i.test(configured) ? configured : defaultApiUrl
+    apiUrl = isAbsoluteHttpUrl(configured) ? configured : defaultApiUrl
   }
 
   try {
     const endpoint = new URL('redirect.php', apiUrl)
-    const host = String(siteHost || '').trim().toLowerCase().replace(/\\.$/, '')
-    if (host && /^[a-z0-9.-]{1,253}$/.test(host)) {
+    let host = String(siteHost || '').trim().toLowerCase()
+    if (host.endsWith('.')) host = host.slice(0, -1)
+    if (host && new RegExp('^[a-z0-9.-]{1,253}$').test(host)) {
       endpoint.searchParams.set('site_host', host)
     }
     return endpoint.toString()
