@@ -8,17 +8,18 @@
     :aria-label="`推广：${item.title}，在新标签页打开友情链接`"
   >
     <div ref="thumb" class="cf-video-thumb cf-link-ad-thumb">
+      <img v-if="item.adImage" class="cf-link-ad-cover" :src="item.adImage" :alt="item.title" loading="lazy" decoding="async" />
       <div class="cf-link-ad-art">
         <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-        <strong>精选推荐</strong>
-        <small>发现更多精彩内容</small>
+        <strong>{{ item.title || '精选推荐' }}</strong>
+        <small>{{ item.adDescription || '发现更多精彩内容' }}</small>
       </div>
-      <span class="cf-video-badge">推广</span>
+      <span class="cf-video-badge">{{ item.adBadge || '推广' }}</span>
       <span class="cf-video-play"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
-      <span class="cf-video-bottom"><span><i class="fa-solid fa-link"></i> 友情链接</span><span>推荐</span></span>
+      <span class="cf-video-bottom"><span><i class="fa-solid fa-link"></i> {{ item.adCategory || '友情链接' }}</span><span>{{ item.adCornerLabel || '推荐' }}</span></span>
     </div>
     <h3>{{ item.title }}</h3>
-    <div class="cf-video-meta"><span>{{ item.typeName || '站点推荐' }}</span><span class="cf-link-ad-label">推广</span></div>
+    <div class="cf-video-meta"><span>{{ item.typeName || '站点推荐' }}</span><span class="cf-link-ad-label">{{ item.adMetaLabel || '推广' }}</span></div>
   </a>
 
   <router-link v-else :to="`/play/${item.id}`" class="cf-video-card">
@@ -66,7 +67,7 @@ const isLinkAd = computed(() => props.item?.kind === 'link-ad' || props.item?.is
 const adUrl = computed(() => {
   try {
     const url = new URL(String(props.item?.targetUrl || ''))
-    return ['http:', 'https:'].includes(url.protocol) ? url.href : ''
+    return ['http:', 'https:'].includes(url.protocol) ? url.href : '#'
   } catch {
     return '#'
   }
@@ -127,10 +128,11 @@ function formatViews(value) {
 .cf-link-ad-card { text-decoration: none; color: inherit; cursor: pointer; }
 .cf-link-ad-thumb { position: relative; overflow: hidden; background: radial-gradient(circle at 75% 25%, #6d28d9 0, transparent 38%), linear-gradient(135deg, #101827, #2a1249 60%, #101827); }
 .cf-link-ad-thumb::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(0,0,0,.58)); pointer-events: none; }
-.cf-link-ad-art { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; color: #fff; text-align: center; }
+.cf-link-ad-cover { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cf-link-ad-art { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; color: #fff; text-align: center; text-shadow: 0 1px 4px #000; }
 .cf-link-ad-art>i { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid #ffffff66; border-radius: 50%; background: #ffffff18; font-size: 17px; }
 .cf-link-ad-art strong { font-size: 15px; letter-spacing: 1px; }
-.cf-link-ad-art small { color: #d4c8e8; font-size: 10px; }
+.cf-link-ad-art small { color: #fff; font-size: 10px; }
 .cf-link-ad-thumb .cf-video-badge,
 .cf-link-ad-thumb .cf-video-play,
 .cf-link-ad-thumb .cf-video-bottom { z-index: 2; }
