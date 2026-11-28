@@ -1,10 +1,10 @@
 {
   "enabled": true,
-  "title": "精选推荐",
-  "description": "发现更多精彩内容",
-  "badge": "推广",
-  "category": "友情链接",
+  "title": "更多精选推荐",
+  "description": "",
+  "badge": "HD",
+  "category": "",
   "cornerLabel": "推荐",
-  "metaLabel": "推广",
-  "image": ""
+  "metaLabel": "更多",
+  "image": "https://z6v2p9a8.bkcdn.net/library/1015030/877265ec894b994ab61b1931e90f5347ae0b97e4.webp"
 }
