@@ -15,50 +15,25 @@
   </div>
 </template>
 <script setup>
-import { onMounted, ref } from 'vue'
 import VideoCard from './VideoCard.vue'
-import { getFriendlyLinks } from '../api/site'
+import { getLinkRedirectUrl } from '../api/http'
 
-defineProps({ items: { type: Array, default: () => [] }, loading: Boolean, skeletonCount: { type: Number, default: 10 } })
-const skeletonCount = 10
-const linkAd = ref(null)
+const props = defineProps({ items: { type: Array, default: () => [] }, loading: Boolean, skeletonCount: { type: Number, default: 10 } })
+const skeletonCount = Math.max(1, Math.min(24, props.skeletonCount))
 
-function safeHttpUrl(value) {
-  try {
-    const url = new URL(String(value || ''))
-    return ['http:', 'https:'].includes(url.protocol) ? url.href : ''
-  } catch {
-    return ''
-  }
-}
-
-onMounted(async () => {
-  try {
-    const hostOverride = String(import.meta.env.VITE_LINKS_SITE_HOST || '').trim().toLowerCase()
-    const siteHost = hostOverride || window.location.hostname
-    const result = await getFriendlyLinks(siteHost)
-    const links = (Array.isArray(result) ? result : [])
-      .map(link => ({ name: String(link?.name || '推荐站点').slice(0, 60), url: safeHttpUrl(link?.url) }))
-      .filter(link => link.url)
-
-    if (!links.length) {
-      console.warn('[XXVOD Link Ad] 当前站点没有可用友情链接。请检查 action=links 和 site_host 配置。')
-      return
-    }
-
-    const selected = links[Math.floor(Math.random() * links.length)]
-    linkAd.value = {
-      id: '__xxvod_link_ad__',
-      kind: 'link-ad',
-      isLinkAd: true,
-      targetUrl: selected.url,
-      title: selected.name || '精选推荐',
-      poster: '',
-      typeName: '友情链接'
-    }
-  } catch (error) {
-    console.error('[XXVOD Link Ad] 加载友情链接失败:', error)
-    linkAd.value = null
-  }
-})
+// The browser points at the VPS PHP redirector. The PHP server reads the
+// current site's friend_links from config.php and makes a fresh random 302
+// choice on every click; the browser never receives the link pool.
+const hostOverride = String(import.meta.env.VITE_LINKS_SITE_HOST || '').trim().toLowerCase()
+const siteHost = hostOverride || (typeof window !== 'undefined' ? window.location.hostname : '')
+const redirectUrl = getLinkRedirectUrl(siteHost)
+const linkAd = redirectUrl ? {
+  id: '__xxvod_link_ad__',
+  kind: 'link-ad',
+  isLinkAd: true,
+  targetUrl: redirectUrl,
+  title: '精选推荐',
+  poster: '',
+  typeName: '友情链接'
+} : null
 </script>
