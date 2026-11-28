@@ -2,7 +2,7 @@
 
 Vue 3 + Vite 单页前端。GitHub 仅负责源码版本管理；网站数据、CMS API、站点设置、广告、友情链接和统计均由独立 PHP VPS 后端提供。
 
-生产 API 默认地址为 `https://api-v2.2028ios.top/api.php`。本地 Vite 开发时，`/api.php` 会由开发服务器代理到 `https://api-v2.2028ios.top`。如需切换 API 地址，可在构建环境设置 `VITE_API_BASE_URL`。
+生产 API 默认地址为 `https://api-v2.2028ios.top/api.php`。本地 Vite 开发时，`/api.php` 会由开发服务器代理到 `https://api-v2.2028ios.top`。如需切换 API 地址，可在构建环境设置 `VITE_API_BASE_URL`。视频列表推广卡片指向同一 API 服务器上的 `redirect.php`，由 PHP 每次点击时从当前站点 `config.php` 的 `friend_links` 随机返回 302。
 
 ## API 域名部署要求
 
@@ -92,6 +92,7 @@ PHP 后端启用 `api_encrypt.php` 的 AES-256-GCM 响应加密后，前端会�
 
 - `VITE_API_ENCRYPTION_SECRET`：必须与 VPS `api_encrypt.php` 中的 `$secret` 字符串完全一致。
 - `VITE_API_BASE_URL`：可选，API 地址；不设置时默认使用 `https://api-v2.2028ios.top/api.php`。
+- `VITE_LINKS_SITE_HOST`：可选，仅用于 Pages 预览域名或本地开发，填写一个已在 PHP `config.php` 中配置的站点域名（例如 `98tang.cyou`），让预览环境使用对应站点的友情链接；正式自定义域名通常无需设置。该值会作为 `site_host` 参数传给 PHP，后端只接受 `config.php` 中配置的域名。
 
 本地开发可在项目根目录创建不提交到 Git 的 `.env.local`：
 
