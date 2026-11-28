@@ -6,6 +6,34 @@ const API_BASE_URL = import.meta.env.DEV
   ? '/api.php'
   : (import.meta.env.VITE_API_BASE_URL || 'https://api-v2.2028ios.top/api.php')
 
+// Build a same-backend PHP redirect URL. The site host is passed separately so
+// the PHP config can select only a configured domain profile.
+function isAbsoluteHttpUrl(value) {
+  const lower = String(value || '').toLowerCase()
+  return lower.startsWith('http://') || lower.startsWith('https://')
+}
+
+export function getLinkRedirectUrl(siteHost = '') {
+  const defaultApiUrl = 'https://api-v2.2028ios.top/api.php'
+  let apiUrl = API_BASE_URL
+  if (!isAbsoluteHttpUrl(apiUrl)) {
+    const configured = String(import.meta.env.VITE_API_BASE_URL || '').trim()
+    apiUrl = isAbsoluteHttpUrl(configured) ? configured : defaultApiUrl
+  }
+
+  try {
+    const endpoint = new URL('redirect.php', apiUrl)
+    let host = String(siteHost || '').trim().toLowerCase()
+    if (host.endsWith('.')) host = host.slice(0, -1)
+    if (host && new RegExp('^[a-z0-9.-]{1,253}$').test(host)) {
+      endpoint.searchParams.set('site_host', host)
+    }
+    return endpoint.toString()
+  } catch {
+    return ''
+  }
+}
+
 // Must exactly match the $secret string configured in the VPS api_encrypt.php.
 // Vite embeds VITE_* values in the browser bundle, so this is obfuscation, not
 // a server-side secret or a way to prevent a determined visitor from decrypting.

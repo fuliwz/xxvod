@@ -5,7 +5,7 @@ let configCache
 let adsPromise
 let adsCache
 let adsCacheAt = 0
-let linksPromise
+const linksPromises = new Map()
 let tagsPromise
 
 export function getSiteConfig(force = false) {
@@ -63,7 +63,23 @@ export const getCategories = async () => {
   return output
 }
 
-export const getFriendlyLinks = () => linksPromise || (linksPromise = apiGet({ action: 'links' }).catch(error => { linksPromise = null; throw error }))
+// The optional siteHost is whitelisted by the PHP config.php against configured
+// domains. Production normally passes window.location.hostname; Pages previews
+// can set VITE_LINKS_SITE_HOST to emulate one configured site profile.
+export function getFriendlyLinks(siteHost = '') {
+  const host = String(siteHost || '').trim().toLowerCase()
+  const cacheKey = host || '__origin__'
+  if (!linksPromises.has(cacheKey)) {
+    const params = { action: 'links' }
+    if (/^[a-z0-9.-]+$/.test(host)) params.site_host = host
+    const request = apiGet(params).catch(error => {
+      linksPromises.delete(cacheKey)
+      throw error
+    })
+    linksPromises.set(cacheKey, request)
+  }
+  return linksPromises.get(cacheKey)
+}
 
 // Share one in-flight request between the top and bottom ad slots. Force refresh
 // bypasses both the short in-memory cache and the persistent browser cache.
