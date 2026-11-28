@@ -3,7 +3,8 @@
     v-if="isLinkAd"
     class="cf-video-card"
     :href="adUrl"
-    rel="sponsored nofollow"
+    target="_blank"
+    rel="sponsored nofollow noopener noreferrer"
     :aria-label="`推广内容：${item.title}，点击打开推荐页面`"
   >
     <div ref="thumb" class="cf-video-thumb" :class="{ 'is-loading': !loaded && !loadError, 'is-loaded': loaded }">
