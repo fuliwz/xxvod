@@ -30,13 +30,12 @@ const linkAd = videoAdConfig.enabled === true && currentOrigin ? {
   isLinkAd: true,
   targetUrl: new URL('/redirect.php', currentOrigin).toString(),
   title: String(videoAdConfig.title || '精选推荐'),
-  adDescription: String(videoAdConfig.description || ''),
-  adBadge: String(videoAdConfig.badge || '推广'),
-  adCategory: String(videoAdConfig.category || '友情链接'),
-  adCornerLabel: String(videoAdConfig.cornerLabel || '推荐'),
-  adMetaLabel: String(videoAdConfig.metaLabel || '推广'),
-  adImage: String(videoAdConfig.image || ''),
-  poster: '',
-  typeName: String(videoAdConfig.category || '友情链接')
+  description: String(videoAdConfig.description || ''),
+  poster: String(videoAdConfig.image || ''),
+  duration: String(videoAdConfig.duration || ''),
+  views: Number(videoAdConfig.views || 0),
+  year: String(videoAdConfig.year || ''),
+  score: String(videoAdConfig.score || ''),
+  typeName: String(videoAdConfig.typeName || '视频')
 } : null
 </script>
