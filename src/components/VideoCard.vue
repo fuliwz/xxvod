@@ -5,10 +5,14 @@
     :href="adUrl"
     target="_blank"
     rel="noopener noreferrer sponsored"
-    aria-label="推广：{{ item.title }}，在新标签页打开友情链接"
+    :aria-label="`推广：${item.title}，在新标签页打开友情链接`"
   >
     <div ref="thumb" class="cf-video-thumb cf-link-ad-thumb">
-      <img :src="cover" :alt="item.title" loading="lazy" decoding="async" />
+      <div class="cf-link-ad-art">
+        <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+        <strong>精选推荐</strong>
+        <small>发现更多精彩内容</small>
+      </div>
       <span class="cf-video-badge">推广</span>
       <span class="cf-video-play"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
       <span class="cf-video-bottom"><span><i class="fa-solid fa-link"></i> 友情链接</span><span>推荐</span></span>
@@ -16,6 +20,7 @@
     <h3>{{ item.title }}</h3>
     <div class="cf-video-meta"><span>{{ item.typeName || '站点推荐' }}</span><span class="cf-link-ad-label">推广</span></div>
   </a>
+
   <router-link v-else :to="`/play/${item.id}`" class="cf-video-card">
     <div ref="thumb" class="cf-video-thumb" :class="{ 'is-loading': !loaded && !loadError, 'is-loaded': loaded }">
       <div v-if="!loaded && !loadError" class="cf-video-image-loading" role="status" aria-live="polite">
@@ -63,7 +68,7 @@ const adUrl = computed(() => {
     const url = new URL(String(props.item?.targetUrl || ''))
     return ['http:', 'https:'].includes(url.protocol) ? url.href : ''
   } catch {
-    return ''
+    return '#'
   }
 })
 const cover = computed(() => useFallback.value ? '/fallback.svg' : (props.item?.poster || '/fallback.svg'))
@@ -72,7 +77,12 @@ function startLoading() {
   shouldLoad.value = true
   if (observer && thumb.value) observer.unobserve(thumb.value)
 }
-function onLoaded() { loaded.value = true; loadError.value = false }
+
+function onLoaded() {
+  loaded.value = true
+  loadError.value = false
+}
+
 function onFailed() {
   if (!useFallback.value && cover.value !== '/fallback.svg') {
     useFallback.value = true
@@ -82,6 +92,7 @@ function onFailed() {
   loadError.value = true
   loaded.value = false
 }
+
 watch(() => props.item?.poster, () => {
   loaded.value = false
   useFallback.value = false
@@ -93,13 +104,18 @@ onMounted(() => {
     startLoading()
     return
   }
+
   observer = new IntersectionObserver((entries) => {
     if (entries.some(entry => entry.isIntersecting)) startLoading()
   }, { rootMargin: '240px 0px', threshold: 0.01 })
+
   if (thumb.value) observer.observe(thumb.value)
   else startLoading()
 })
-onBeforeUnmount(() => { if (observer) observer.disconnect() })
+
+onBeforeUnmount(() => {
+  if (observer) observer.disconnect()
+})
 
 function formatViews(value) {
   const n = Number(value) || 0
@@ -109,11 +125,14 @@ function formatViews(value) {
 
 <style scoped>
 .cf-link-ad-card { text-decoration: none; color: inherit; cursor: pointer; }
-.cf-link-ad-thumb { position: relative; overflow: hidden; }
-.cf-link-ad-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.cf-link-ad-thumb::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,.55)); pointer-events: none; }
+.cf-link-ad-thumb { position: relative; overflow: hidden; background: radial-gradient(circle at 75% 25%, #6d28d9 0, transparent 38%), linear-gradient(135deg, #101827, #2a1249 60%, #101827); }
+.cf-link-ad-thumb::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(0,0,0,.58)); pointer-events: none; }
+.cf-link-ad-art { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; color: #fff; text-align: center; }
+.cf-link-ad-art>i { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid #ffffff66; border-radius: 50%; background: #ffffff18; font-size: 17px; }
+.cf-link-ad-art strong { font-size: 15px; letter-spacing: 1px; }
+.cf-link-ad-art small { color: #d4c8e8; font-size: 10px; }
 .cf-link-ad-thumb .cf-video-badge,
 .cf-link-ad-thumb .cf-video-play,
-.cf-link-ad-thumb .cf-video-bottom { z-index: 1; }
-.cf-link-ad-label { color: var(--cf-accent, #e11d48); font-weight: 700; }
+.cf-link-ad-thumb .cf-video-bottom { z-index: 2; }
+.cf-link-ad-label { color: var(--cf-pink, #ff3cac); font-weight: 700; }
 </style>
