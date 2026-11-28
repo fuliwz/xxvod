@@ -1,10 +1,11 @@
 {
   "enabled": true,
-  "title": "更多精选推荐",
-  "description": "",
-  "badge": "HD",
-  "category": "",
-  "cornerLabel": "推荐",
-  "metaLabel": "更多",
-  "image": "https://z6v2p9a8.bkcdn.net/library/1015030/877265ec894b994ab61b1931e90f5347ae0b97e4.webp"
+  "title": "高清剧情短片：深夜邂逅的意外惊喜",
+  "description": "精选高清剧情短片",
+  "image": "https://z6v2p9a8.bkcdn.net/library/1015030/877265ec894b994ab61b1931e90f5347ae0b97e4.webp",
+  "typeName": "剧情短片",
+  "duration": "18:36",
+  "views": 1286000,
+  "year": "2026",
+  "score": "9.6"
 }
