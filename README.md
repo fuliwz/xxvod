@@ -2,7 +2,7 @@
 
 Vue 3 + Vite 单页前端。GitHub 仅负责源码版本管理；网站数据、CMS API、站点设置、广告、友情链接和统计均由独立 PHP VPS 后端提供。
 
-生产 API 默认地址为 `https://api-v2.2028ios.top/api.php`。本地 Vite 开发时，`/api.php` 会由开发服务器代理到 `https://api-v2.2028ios.top`。如需切换 API 地址，可在构建环境设置 `VITE_API_BASE_URL`。视频列表推广卡片指向同一 API 服务器上的 `redirect.php`，由 PHP 每次点击时从当前站点 `config.php` 的 `friend_links` 随机返回 302。
+生产 API 默认地址为 `https://api-v2.2028ios.top/api.php`。本地 Vite 开发时，`/api.php` 会由开发服务器代理到 `https://api-v2.2028ios.top`。如需切换 API 地址，可在构建环境设置 `VITE_API_BASE_URL`。视频列表推广卡片使用当前网站域名下的相对路径 `/redirect.php`，例如 `https://sub.example.com/redirect.php`。该脚本应部署在当前网站 PHP 根目录，与 `index.php`、`config.php` 放在一起；每次点击时根据实际请求 Host，从当前站点 `config.php` 的对应主域名 `friend_links` 随机返回 302。不会跳转到 API 域名。
 
 ## API 域名部署要求
 
@@ -92,7 +92,7 @@ PHP 后端启用 `api_encrypt.php` 的 AES-256-GCM 响应加密后，前端会�
 
 - `VITE_API_ENCRYPTION_SECRET`：必须与 VPS `api_encrypt.php` 中的 `$secret` 字符串完全一致。
 - `VITE_API_BASE_URL`：可选，API 地址；不设置时默认使用 `https://api-v2.2028ios.top/api.php`。
-- `VITE_LINKS_SITE_HOST`：可选，仅用于 Pages 预览域名或本地开发，填写一个已在 PHP `config.php` 中配置的站点域名（例如 `98tang.cyou`），让预览环境使用对应站点的友情链接；正式自定义域名通常无需设置。该值会作为 `site_host` 参数传给 PHP，后端只接受 `config.php` 中配置的域名。
+- 视频广告卡片文案和图片配置位于 `src/config/video-ad.json`。跳转端点固定为当前域名的 `/redirect.php`。
 
 本地开发可在项目根目录创建不提交到 Git 的 `.env.local`：
 
@@ -120,3 +120,8 @@ Font Awesome 与 Orbitron、Bebas Neue、Inter 字体使用固定版本的 Cloud
 ## 播放器
 
 播放页使用 Plyr + HLS.js，HLS 在支持 MSE 的浏览器中由 HLS.js 播放，Safari/iOS 等浏览器使用原生 HLS；普通 MP4/WebM/OGV 使用 HTML5 video。播放器按需加载 HLS 引擎，并支持播放速度与音画同步设置。
+
+
+## 视频列表推广卡片
+
+编辑 `src/config/video-ad.json` 可修改卡片标题、描述、推广角标、分类文案、角落标签、底部标签和可选封面图片；设置 `enabled` 为 `false` 可隐藏卡片。友情链接目标仍在 VPS `config.php` 的各主域名 `friend_links` 中维护。将后端 `redirect.php` 放到当前网站的 PHP 根目录（与 `index.php`、`config.php` 同级），不要只放到 API 子域名的网站根目录。
