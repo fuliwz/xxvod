@@ -16,24 +16,27 @@
 </template>
 <script setup>
 import VideoCard from './VideoCard.vue'
-import { getLinkRedirectUrl } from '../api/http'
+import videoAdConfig from '../config/video-ad.json'
 
 const props = defineProps({ items: { type: Array, default: () => [] }, loading: Boolean, skeletonCount: { type: Number, default: 10 } })
 const skeletonCount = Math.max(1, Math.min(24, props.skeletonCount))
 
-// The browser points at the VPS PHP redirector. The PHP server reads the
-// current site's friend_links from config.php and makes a fresh random 302
-// choice on every click; the browser never receives the link pool.
-const hostOverride = String(import.meta.env.VITE_LINKS_SITE_HOST || '').trim().toLowerCase()
-const siteHost = hostOverride || (typeof window !== 'undefined' ? window.location.hostname : '')
-const redirectUrl = getLinkRedirectUrl(siteHost)
-const linkAd = redirectUrl ? {
+// Keep the redirect on the exact hostname currently serving this page.
+// PHP then reads that host and chooses its configured base-domain links.
+const currentOrigin = typeof window !== 'undefined' ? window.location.origin : ''
+const linkAd = videoAdConfig.enabled === true && currentOrigin ? {
   id: '__xxvod_link_ad__',
   kind: 'link-ad',
   isLinkAd: true,
-  targetUrl: redirectUrl,
-  title: '精选推荐',
+  targetUrl: new URL('/redirect.php', currentOrigin).toString(),
+  title: String(videoAdConfig.title || '精选推荐'),
+  adDescription: String(videoAdConfig.description || ''),
+  adBadge: String(videoAdConfig.badge || '推广'),
+  adCategory: String(videoAdConfig.category || '友情链接'),
+  adCornerLabel: String(videoAdConfig.cornerLabel || '推荐'),
+  adMetaLabel: String(videoAdConfig.metaLabel || '推广'),
+  adImage: String(videoAdConfig.image || ''),
   poster: '',
-  typeName: '友情链接'
+  typeName: String(videoAdConfig.category || '友情链接')
 } : null
 </script>
